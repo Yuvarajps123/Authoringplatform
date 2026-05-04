@@ -1,7 +1,7 @@
 import React from 'react';
 import Header from './components/HeaderContainer';
 import Sidebar from './components/Sidebar';
-import Editor from './components/Editor';
+import Editor from './components/EditorContainer';
 import { useStore } from './store';
 import './App.css';
 
