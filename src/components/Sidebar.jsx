@@ -3,6 +3,7 @@ import { Plus, ChevronsLeft, MoreVertical } from 'lucide-react';
 import { useStore } from '../store';
 import { filterTree } from '../utils';
 import Tree from './Tree';
+import { NEW_COLLECTION_NAME } from '../constants';
 
 export default function Sidebar() {
   const tree = useStore(state => state.tree);
@@ -10,14 +11,14 @@ export default function Sidebar() {
   const searchQuery = useStore(state => state.searchQuery);
   const setSearchQuery = useStore(state => state.setSearchQuery);
   const [activeTab, setActiveTab] = useState('All');
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [isSortMenuOpen, setIsSortMenuOpen] = useState(false);
 
   const handleAddRootContainer = () => {
-    const id = `root-${Date.now()}`;
+    const id = `root-${crypto.randomUUID()}`;
     addNode(null, {
       id,
       type: 'container',
-      name: `New Collection`,
+      name: NEW_COLLECTION_NAME,
       children: []
     });
     setSearchQuery('');
@@ -38,16 +39,16 @@ export default function Sidebar() {
           </div>
         ))}
         <div className="sidebar-tab" style={{marginLeft: 'auto', position: 'relative'}}>
-          <div onClick={() => setMenuOpen(!menuOpen)} style={{display: 'flex', alignItems: 'center', height: '100%'}}>
+          <div onClick={() => setIsSortMenuOpen(!isSortMenuOpen)} style={{display: 'flex', alignItems: 'center', height: '100%'}}>
             <MoreVertical size={16} />
           </div>
-          {menuOpen && (
+          {isSortMenuOpen && (
             <div className="dropdown-menu" style={{ right: 0, top: '100%', width: '180px' }}>
-              <div className="dropdown-item" onClick={() => setMenuOpen(false)}>Sort by Name</div>
-              <div className="dropdown-item" onClick={() => setMenuOpen(false)}>Sort by Date</div>
+              <div className="dropdown-item" onClick={() => setIsSortMenuOpen(false)}>Sort by Name</div>
+              <div className="dropdown-item" onClick={() => setIsSortMenuOpen(false)}>Sort by Date</div>
               <div style={{ borderTop: '1px solid var(--border-color)', margin: '4px 0' }}></div>
-              <div className="dropdown-item" onClick={() => setMenuOpen(false)}>Import Structure</div>
-              <div className="dropdown-item" onClick={() => setMenuOpen(false)}>Export as JSON</div>
+              <div className="dropdown-item" onClick={() => setIsSortMenuOpen(false)}>Import Structure</div>
+              <div className="dropdown-item" onClick={() => setIsSortMenuOpen(false)}>Export as JSON</div>
             </div>
           )}
         </div>

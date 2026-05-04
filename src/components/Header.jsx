@@ -2,14 +2,15 @@ import React from 'react';
 import { Menu, Search, Bell } from 'lucide-react';
 import Drawer from './Drawer';
 import UserMenu from './UserMenu';
+import { MODULE_TABS } from '../constants';
 
 export default function Header({
-  drawerOpen,
-  setDrawerOpen,
+  isSidebarDrawerOpen,
+  setIsSidebarDrawerOpen,
   searchQuery,
   setSearchQuery,
-  dropdownOpen,
-  setDropdownOpen,
+  isProfileDropdownOpen,
+  setIsProfileDropdownOpen,
   isDarkMode,
   toggleDarkMode,
   openModal,
@@ -19,7 +20,7 @@ export default function Header({
   return (
     <header className="app-header">
       <div className="header-left">
-        <button className="icon-btn" onClick={() => setDrawerOpen(true)}>
+        <button className="icon-btn" onClick={() => setIsSidebarDrawerOpen(true)}>
           <Menu size={20} />
         </button>
         <div className="search-bar">
@@ -42,8 +43,8 @@ export default function Header({
         </button>
         
         <UserMenu
-          open={dropdownOpen}
-          onToggle={() => setDropdownOpen(!dropdownOpen)}
+          open={isProfileDropdownOpen}
+          onToggle={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
           isDarkMode={isDarkMode}
           onToggleDark={toggleDarkMode}
           onOpenModal={openModal}
@@ -51,13 +52,13 @@ export default function Header({
       </div>
 
       <Drawer
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        modules={['Dashboard', 'Authoring', 'Analytics', 'Settings']}
+        open={isSidebarDrawerOpen}
+        onClose={() => setIsSidebarDrawerOpen(false)}
+        modules={MODULE_TABS}
         activeModule={activeModule}
         onModuleSelect={(module) => {
           setActiveModule(module);
-          setDrawerOpen(false);
+          setIsSidebarDrawerOpen(false);
         }}
       />
     </header>

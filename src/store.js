@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { INITIAL_TREE_DATA } from './constants';
 
 // Helper function to recursively find and add a child
 const recursivelyAddChild = (nodes, parentId, newNode) => {
@@ -54,35 +55,7 @@ const recursivelyRenameNode = (nodes, nodeId, newName) => {
 export const useStore = create(
   persist(
     (set) => ({
-      tree: [
-        {
-          id: 'root-1',
-          type: 'container',
-          name: 'collection.1',
-          children: [
-            {
-              id: 'col-1-1',
-              type: 'container',
-              name: 'collection.1.1',
-              children: [
-                {
-                  id: 'col-1-1-1',
-                  type: 'container',
-                  name: 'collection.1.1.1',
-                  children: [
-                    { id: 'leaf-1', type: 'leaf', name: 'Content Page 1.1.1.1', content: '' },
-                    { id: 'leaf-2', type: 'leaf', name: 'Quiz', content: '' },
-                    { id: 'leaf-3', type: 'leaf', name: 'Videos', content: '' }
-                  ]
-                },
-                { id: 'leaf-editor', type: 'leaf', name: 'WYSIWYG Editor', content: '<h2>WYSIWYG Editor</h2><p>This is the default content.</p>' }
-              ]
-            },
-            { id: 'col-1-2', type: 'container', name: 'collection.1.2', children: [] }
-          ]
-        },
-        { id: 'root-2', type: 'container', name: 'collection.2', children: [] }
-      ],
+      tree: INITIAL_TREE_DATA,
       activeNodeId: 'leaf-editor',
       searchQuery: '',
       activeModule: 'Authoring',
@@ -97,9 +70,9 @@ export const useStore = create(
       addNode: (parentId, newNode) => set((state) => {
         if (!parentId) {
           // Add to root
-          return { tree: [...state.tree, newNode] };
+          return { tree: [...state.tree, newNode], activeNodeId: newNode.id };
         }
-        return { tree: recursivelyAddChild(state.tree, parentId, newNode) };
+        return { tree: recursivelyAddChild(state.tree, parentId, newNode), activeNodeId: newNode.id };
       }),
       
       removeNode: (nodeId) => set((state) => ({

@@ -1,9 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ChevronRight, ChevronDown, Plus, MoreVertical, Edit2 } from 'lucide-react';
+import { ChevronRight, ChevronDown, Plus, Trash2, Edit2 } from 'lucide-react';
+import { NEW_COLLECTION_NAME, NEW_ITEM_NAME, DEFAULT_LEAF_CONTENT } from '../constants';
 import { useStore } from '../store';
 
 export default function Tree({ node, level }) {
-  const [expanded, setExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState(node.name);
   const inputRef = useRef(null);
@@ -20,7 +21,7 @@ export default function Tree({ node, level }) {
 
   const handleToggle = (e) => {
     e.stopPropagation();
-    setExpanded(!expanded);
+    setIsExpanded(!isExpanded);
   };
 
   const handleSelect = () => {
@@ -33,22 +34,24 @@ export default function Tree({ node, level }) {
     e.stopPropagation();
     if (!isContainer) return;
     
-    const id = `node-${Date.now()}`;
+    const id = `node-${crypto.randomUUID()}`;
     const newNode = {
       id,
       type,
-      name: `New ${type === 'container' ? 'Collection' : 'Item'}`,
-      ...(type === 'container' ? { children: [] } : { content: '<p>Start typing...</p>' })
+      name: type === 'container' ? NEW_COLLECTION_NAME : NEW_ITEM_NAME,
+      ...(type === 'container' ? { children: [] } : { content: DEFAULT_LEAF_CONTENT })
     };
     
     addNode(node.id, newNode);
-    setExpanded(true);
+    setIsExpanded(true);
     setSearchQuery('');
   };
 
   const handleDelete = (e) => {
     e.stopPropagation();
-    removeNode(node.id);
+    if (window.confirm(`Are you sure you want to delete "${node.name}"? This action cannot be undone.`)) {
+      removeNode(node.id);
+    }
   };
 
   const startRename = (e) => {
@@ -90,7 +93,7 @@ export default function Tree({ node, level }) {
       >
         <div className="node-toggle" onClick={handleToggle}>
           {isContainer ? (
-            expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />
+            isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />
           ) : (
             <span style={{ width: 14 }}></span> // Spacer for alignment
           )}
@@ -138,13 +141,13 @@ export default function Tree({ node, level }) {
           )}
           <div style={{position: 'relative'}}>
             <button className="node-action-btn" onClick={handleDelete} title="Delete">
-              <MoreVertical size={14} />
+              <Trash2 size={14} color="#d93025" />
             </button>
           </div>
         </div>
       </div>
       
-      {isContainer && expanded && node.children && (
+      {isContainer && isExpanded && node.children && (
         <div className="children-container">
           {node.children.map(child => (
             <Tree key={child.id} node={child} level={level + 1} />

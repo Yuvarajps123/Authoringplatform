@@ -4,8 +4,8 @@ import Header from './Header';
 import HeaderModals from './HeaderModals';
 
 export default function HeaderContainer() {
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
+  const [isSidebarDrawerOpen, setIsSidebarDrawerOpen] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(false);
   
   const activeModule = useStore(state => state.activeModule);
@@ -28,19 +28,19 @@ export default function HeaderContainer() {
   };
 
   const openModal = (type) => {
-    setDropdownOpen(false);
+    setIsProfileDropdownOpen(false);
     setActiveModal(type);
   };
 
   return (
     <>
       <Header 
-        drawerOpen={drawerOpen}
-        setDrawerOpen={setDrawerOpen}
+        isSidebarDrawerOpen={isSidebarDrawerOpen}
+        setIsSidebarDrawerOpen={setIsSidebarDrawerOpen}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
-        dropdownOpen={dropdownOpen}
-        setDropdownOpen={setDropdownOpen}
+        isProfileDropdownOpen={isProfileDropdownOpen}
+        setIsProfileDropdownOpen={setIsProfileDropdownOpen}
         isDarkMode={isDarkMode}
         toggleDarkMode={toggleDarkMode}
         openModal={openModal}

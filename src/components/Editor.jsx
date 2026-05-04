@@ -34,10 +34,10 @@ const VideoNode = Node.create({
 
 
 export default function Editor({ activeNodeId, title, nodePath, initialContent, onUpdateContent }) {
-  const [widgetDropdownOpen, setWidgetDropdownOpen] = useState(false);
+  const [isWidgetDropdownOpen, setIsWidgetDropdownOpen] = useState(false);
   const fileInputRef = useRef(null);
   const [fileType, setFileType] = useState(null);
-  const [linkPopover, setLinkPopover] = useState({ open: false, url: '' });
+  const [isLinkPopoverOpen, setIsLinkPopoverOpen] = useState({ open: false, url: '' });
   
   const activeNodeIdRef = useRef(activeNodeId);
   const onUpdateContentRef = useRef(onUpdateContent);
@@ -109,17 +109,17 @@ export default function Editor({ activeNodeId, title, nodePath, initialContent, 
       
       fileInputRef.current.click();
     }
-    setWidgetDropdownOpen(false);
+    setIsWidgetDropdownOpen(false);
   };
 
   const applyLink = () => {
-    const { url } = linkPopover;
+    const { url } = isLinkPopoverOpen;
     if (!url) {
       editor.chain().focus().extendMarkRange('link').unsetLink().run();
     } else {
       editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
     }
-    setLinkPopover({ open: false, url: '' });
+    setIsLinkPopoverOpen({ open: false, url: '' });
   };
 
   if (!editor) {
@@ -167,7 +167,7 @@ export default function Editor({ activeNodeId, title, nodePath, initialContent, 
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
               const prev = editor.getAttributes('link').href || '';
-              setLinkPopover({ open: true, url: prev });
+              setIsLinkPopoverOpen({ open: true, url: prev });
             }}
           >
             <LinkIcon size={16} />
@@ -205,10 +205,10 @@ export default function Editor({ activeNodeId, title, nodePath, initialContent, 
             <Eraser size={16} />
           </button>
           <div style={{ position: 'relative', marginLeft: 'auto' }}>
-            <button className="icon-btn" title="Add Widget" onClick={() => setWidgetDropdownOpen(!widgetDropdownOpen)}>
+            <button className="icon-btn" title="Add Widget" onClick={() => setIsWidgetDropdownOpen(!isWidgetDropdownOpen)}>
               <PlusCircle size={16} />
             </button>
-            {widgetDropdownOpen && (
+            {isWidgetDropdownOpen && (
               <div className="widget-dropdown" style={{ right: 0, top: '100%', marginTop: '4px' }}>
                 <div className="dropdown-item" onClick={() => triggerFileInput('video')}>
                   Video
@@ -224,22 +224,22 @@ export default function Editor({ activeNodeId, title, nodePath, initialContent, 
           </div>
         </div>
 
-        {linkPopover.open && (
+        {isLinkPopoverOpen.open && (
           <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
             <input
               autoFocus
               type="text"
               placeholder="https://"
-              value={linkPopover.url}
-              onChange={e => setLinkPopover(p => ({ ...p, url: e.target.value }))}
+              value={isLinkPopoverOpen.url}
+              onChange={e => setIsLinkPopoverOpen(p => ({ ...p, url: e.target.value }))}
               onKeyDown={e => {
                 if (e.key === 'Enter') applyLink();
-                if (e.key === 'Escape') setLinkPopover({ open: false, url: '' });
+                if (e.key === 'Escape') setIsLinkPopoverOpen({ open: false, url: '' });
               }}
               style={{ flex:1, padding:'6px 10px', borderRadius:'4px', border:'1px solid var(--border-color)', background:'var(--bg-secondary)', color:'var(--text-primary)', fontSize:'13px' }}
             />
             <button onClick={applyLink} style={{ padding:'6px 12px', background:'#d93025', color:'white', border:'none', borderRadius:'4px', cursor:'pointer', fontSize:'13px', fontWeight:500 }}>Insert</button>
-            <button onClick={() => setLinkPopover({ open:false, url:'' })} style={{ padding:'6px 10px', background:'transparent', border:'1px solid var(--border-color)', borderRadius:'4px', cursor:'pointer', fontSize:'13px', color:'var(--text-primary)' }}>Cancel</button>
+            <button onClick={() => setIsLinkPopoverOpen({ open:false, url:'' })} style={{ padding:'6px 10px', background:'transparent', border:'1px solid var(--border-color)', borderRadius:'4px', cursor:'pointer', fontSize:'13px', color:'var(--text-primary)' }}>Cancel</button>
           </div>
         )}
 
