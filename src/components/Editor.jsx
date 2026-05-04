@@ -2,10 +2,10 @@ import React, { useEffect, useState, useRef } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import TiptapImage from '@tiptap/extension-image';
+import TiptapLink from '@tiptap/extension-link';
 import { Node, mergeAttributes } from '@tiptap/core';
 import { Bold, Italic, Code, Link as LinkIcon, Eraser, Type, Heading1, Heading2, Heading3, PlusCircle } from 'lucide-react';
-import { useStore } from '../store';
-import { findNodePath, getActiveNodeContent } from '../utils';
+
 const VideoNode = Node.create({
   name: 'video',
   group: 'block',
@@ -75,47 +75,18 @@ export default function Editor() {
     setWidgetDropdownOpen(false);
   };
 
-  const nodePath = activeNodeId ? findNodePath(tree, activeNodeId) : null;
-  const initialContent = activeNodeId ? getActiveNodeContent(tree, activeNodeId) : '';
-
-  const editor = useEditor({
-    extensions: [
-      StarterKit,
-      TiptapImage.configure({
-        HTMLAttributes: {
-          style: 'max-width: 100%; border-radius: 8px; margin-top: 10px; margin-bottom: 10px;',
-        },
-      }),
-      VideoNode,
-    ],
-    content: initialContent || '',
-    onUpdate: ({ editor }) => {
-      if (activeNodeId) {
-        updateNodeContent(activeNodeId, editor.getHTML());
-      }
-    },
-  });
-
-  // Sync editor content when active node changes
-  useEffect(() => {
-    if (editor && activeNodeId) {
-      const content = getActiveNodeContent(tree, activeNodeId) || '';
-      // Only update if the content actually differs (prevents cursor jumping)
-      if (editor.getHTML() !== content) {
-        editor.commands.setContent(content);
-      }
-      
-      const path = findNodePath(tree, activeNodeId);
-      setTitle(path ? path[path.length - 1] : 'WYSIWYG Editor');
+  const applyLink = () => {
+    const { url } = linkPopover;
+    if (!url) {
+      editor.chain().focus().extendMarkRange('link').unsetLink().run();
+    } else {
+      editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
     }
-  }, [activeNodeId, editor, tree]);
+    setLinkPopover({ open: false, url: '' });
+  };
 
-  if (!activeNodeId || !editor) {
-    return (
-      <div className="editor-area" style={{ alignItems: 'center', justifyContent: 'center' }}>
-        <p style={{ color: 'var(--text-secondary)' }}>Select an item from the sidebar to edit.</p>
-      </div>
-    );
+  if (!editor) {
+    return null;
   }
 
   return (
