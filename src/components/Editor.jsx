@@ -136,85 +136,110 @@ export default function Editor({ activeNodeId, title, nodePath, initialContent, 
         
         <h1 className="editor-title">{title}</h1>
         
-        {editor && (
-          <div className="editor-toolbar" style={{ display: 'flex', gap: '8px', marginBottom: '16px', borderBottom: '1px solid var(--border-color)', paddingBottom: '8px' }}>
+        <div className="editor-toolbar" style={{ display: 'flex', gap: '8px', marginBottom: '16px', borderBottom: '1px solid var(--border-color)', paddingBottom: '8px' }}>
+          <button
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => editor.chain().focus().toggleBold().run()}
+            className={`icon-btn ${editor.isActive('bold') ? 'is-active' : ''}`}
+            title="Bold"
+          >
+            <Bold size={16} />
+          </button>
+          <button
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => editor.chain().focus().toggleItalic().run()}
+            className={`icon-btn ${editor.isActive('italic') ? 'is-active' : ''}`}
+            title="Italic"
+          >
+            <Italic size={16} />
+          </button>
+          <button
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => editor.chain().focus().toggleCode().run()}
+            className={`icon-btn ${editor.isActive('code') ? 'is-active' : ''}`}
+            title="Code"
+          >
+            <Code size={16} />
+          </button>
+          <button 
+            className={`icon-btn ${editor.isActive('link') ? 'is-active' : ''}`} 
+            title="Link" 
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
+              const prev = editor.getAttributes('link').href || '';
+              setLinkPopover({ open: true, url: prev });
+            }}
+          >
+            <LinkIcon size={16} />
+          </button>
+          <div style={{ width: '1px', backgroundColor: 'var(--border-color)', margin: '0 8px' }}></div>
+          <button
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
+            className={`icon-btn ${editor.isActive('heading', { level: 1 }) ? 'is-active' : ''}`}
+          >
+            H1
+          </button>
+          <button
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
+            className={`icon-btn ${editor.isActive('heading', { level: 2 }) ? 'is-active' : ''}`}
+          >
+            H2
+          </button>
             <button
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => editor.chain().focus().toggleBold().run()}
-              className={`icon-btn ${editor.isActive('bold') ? 'is-active' : ''}`}
-              title="Bold"
-            >
-              <Bold size={16} />
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
+            className={`icon-btn ${editor.isActive('heading', { level: 3 }) ? 'is-active' : ''}`}
+          >
+            H3
+          </button>
+          <button
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => editor.chain().focus().setParagraph().run()}
+            className={`icon-btn ${editor.isActive('paragraph') ? 'is-active' : ''}`}
+          >
+            P
+          </button>
+            <button onMouseDown={(e) => e.preventDefault()} className="icon-btn" onClick={() => editor.chain().focus().clearNodes().unsetAllMarks().run()} title="Clear Formatting">
+            <Eraser size={16} />
+          </button>
+          <div style={{ position: 'relative', marginLeft: 'auto' }}>
+            <button className="icon-btn" title="Add Widget" onClick={() => setWidgetDropdownOpen(!widgetDropdownOpen)}>
+              <PlusCircle size={16} />
             </button>
-            <button
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => editor.chain().focus().toggleItalic().run()}
-              className={`icon-btn ${editor.isActive('italic') ? 'is-active' : ''}`}
-              title="Italic"
-            >
-              <Italic size={16} />
-            </button>
-            <button
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => editor.chain().focus().toggleCode().run()}
-              className={`icon-btn ${editor.isActive('code') ? 'is-active' : ''}`}
-              title="Code"
-            >
-              <Code size={16} />
-            </button>
-            <button className="icon-btn" title="Link" onMouseDown={(e) => e.preventDefault()}>
-              <LinkIcon size={16} />
-            </button>
-            <div style={{ width: '1px', backgroundColor: 'var(--border-color)', margin: '0 8px' }}></div>
-            <button
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
-              className={`icon-btn ${editor.isActive('heading', { level: 1 }) ? 'is-active' : ''}`}
-            >
-              H1
-            </button>
-            <button
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-              className={`icon-btn ${editor.isActive('heading', { level: 2 }) ? 'is-active' : ''}`}
-            >
-              H2
-            </button>
-             <button
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-              className={`icon-btn ${editor.isActive('heading', { level: 3 }) ? 'is-active' : ''}`}
-            >
-              H3
-            </button>
-            <button
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => editor.chain().focus().setParagraph().run()}
-              className={`icon-btn ${editor.isActive('paragraph') ? 'is-active' : ''}`}
-            >
-              P
-            </button>
-             <button onMouseDown={(e) => e.preventDefault()} className="icon-btn" onClick={() => editor.chain().focus().clearNodes().unsetAllMarks().run()} title="Clear Formatting">
-              <Eraser size={16} />
-            </button>
-            <div style={{ position: 'relative', marginLeft: 'auto' }}>
-              <button className="icon-btn" title="Add Widget" onClick={() => setWidgetDropdownOpen(!widgetDropdownOpen)}>
-                <PlusCircle size={16} />
-              </button>
-              {widgetDropdownOpen && (
-                <div className="widget-dropdown" style={{ right: 0, top: '100%', marginTop: '4px' }}>
-                  <div className="dropdown-item" onClick={() => triggerFileInput('video')}>
-                    Video
-                  </div>
-                  <div className="dropdown-item" onClick={() => triggerFileInput('assessment')}>
-                    Assessment Item
-                  </div>
-                  <div className="dropdown-item" onClick={() => triggerFileInput('image')}>
-                    Image
-                  </div>
+            {widgetDropdownOpen && (
+              <div className="widget-dropdown" style={{ right: 0, top: '100%', marginTop: '4px' }}>
+                <div className="dropdown-item" onClick={() => triggerFileInput('video')}>
+                  Video
                 </div>
-              )}
-            </div>
+                <div className="dropdown-item" onClick={() => triggerFileInput('assessment')}>
+                  Assessment Item
+                </div>
+                <div className="dropdown-item" onClick={() => triggerFileInput('image')}>
+                  Image
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {linkPopover.open && (
+          <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
+            <input
+              autoFocus
+              type="text"
+              placeholder="https://"
+              value={linkPopover.url}
+              onChange={e => setLinkPopover(p => ({ ...p, url: e.target.value }))}
+              onKeyDown={e => {
+                if (e.key === 'Enter') applyLink();
+                if (e.key === 'Escape') setLinkPopover({ open: false, url: '' });
+              }}
+              style={{ flex:1, padding:'6px 10px', borderRadius:'4px', border:'1px solid var(--border-color)', background:'var(--bg-secondary)', color:'var(--text-primary)', fontSize:'13px' }}
+            />
+            <button onClick={applyLink} style={{ padding:'6px 12px', background:'#d93025', color:'white', border:'none', borderRadius:'4px', cursor:'pointer', fontSize:'13px', fontWeight:500 }}>Insert</button>
+            <button onClick={() => setLinkPopover({ open:false, url:'' })} style={{ padding:'6px 10px', background:'transparent', border:'1px solid var(--border-color)', borderRadius:'4px', cursor:'pointer', fontSize:'13px', color:'var(--text-primary)' }}>Cancel</button>
           </div>
         )}
 
