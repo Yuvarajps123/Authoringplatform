@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Plus, ChevronsLeft, MoreVertical } from 'lucide-react';
 import { useStore } from '../store';
+import { filterTree } from '../utils';
 import Tree from './Tree';
 
 export default function Sidebar() {
@@ -20,26 +21,6 @@ export default function Sidebar() {
       children: []
     });
     setSearchQuery('');
-  };
-
-  const filterTree = (nodes, query) => {
-    if (!query) return nodes;
-    const lowerQuery = query.toLowerCase();
-    
-    return nodes.map(node => {
-      // If node matches directly, include it
-      if (node.name.toLowerCase().includes(lowerQuery)) {
-        return node;
-      }
-      // If node is a container, check if any children match
-      if (node.children) {
-        const filteredChildren = filterTree(node.children, query);
-        if (filteredChildren.length > 0) {
-          return { ...node, children: filteredChildren };
-        }
-      }
-      return null;
-    }).filter(Boolean);
   };
 
   const displayedTree = filterTree(tree, searchQuery);

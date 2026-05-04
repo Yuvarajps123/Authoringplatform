@@ -5,7 +5,7 @@ import TiptapImage from '@tiptap/extension-image';
 import { Node, mergeAttributes } from '@tiptap/core';
 import { Bold, Italic, Code, Link as LinkIcon, Eraser, Type, Heading1, Heading2, Heading3, PlusCircle } from 'lucide-react';
 import { useStore } from '../store';
-
+import { findNodePath, getActiveNodeContent } from '../utils';
 const VideoNode = Node.create({
   name: 'video',
   group: 'block',
@@ -32,30 +32,6 @@ const VideoNode = Node.create({
   },
 });
 
-// Helper function to find a node recursively to get its name/breadcrumbs
-const findNodePath = (nodes, targetId, currentPath = []) => {
-  for (const node of nodes) {
-    const path = [...currentPath, node.name];
-    if (node.id === targetId) return path;
-    if (node.children) {
-      const result = findNodePath(node.children, targetId, path);
-      if (result) return result;
-    }
-  }
-  return null;
-};
-
-// Helper to get active node content
-const getActiveNodeContent = (nodes, targetId) => {
-  for (const node of nodes) {
-    if (node.id === targetId) return node.content;
-    if (node.children) {
-      const result = getActiveNodeContent(node.children, targetId);
-      if (result !== undefined) return result;
-    }
-  }
-  return undefined;
-};
 
 export default function Editor() {
   const tree = useStore(state => state.tree);
