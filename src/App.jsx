@@ -1,5 +1,5 @@
 import React from 'react';
-import Header from './components/Header';
+import Header from './components/HeaderContainer';
 import Sidebar from './components/Sidebar';
 import Editor from './components/Editor';
 import { useStore } from './store';
