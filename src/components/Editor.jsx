@@ -33,27 +33,64 @@ const VideoNode = Node.create({
 });
 
 
-export default function Editor() {
-  const tree = useStore(state => state.tree);
-  const activeNodeId = useStore(state => state.activeNodeId);
-  const updateNodeContent = useStore(state => state.updateNodeContent);
-  const [title, setTitle] = useState('');
+export default function Editor({ activeNodeId, title, nodePath, initialContent, onUpdateContent }) {
   const [widgetDropdownOpen, setWidgetDropdownOpen] = useState(false);
-
   const fileInputRef = useRef(null);
   const [fileType, setFileType] = useState(null);
+  const [linkPopover, setLinkPopover] = useState({ open: false, url: '' });
+  
+  const activeNodeIdRef = useRef(activeNodeId);
+  const onUpdateContentRef = useRef(onUpdateContent);
+
+  useEffect(() => {
+    activeNodeIdRef.current = activeNodeId;
+  }, [activeNodeId]);
+
+  useEffect(() => {
+    onUpdateContentRef.current = onUpdateContent;
+  }, [onUpdateContent]);
+
+  const editor = useEditor({
+    extensions: [
+      StarterKit,
+      TiptapImage.configure({
+        HTMLAttributes: {
+          style: 'max-width: 100%; border-radius: 8px; margin-top: 10px; margin-bottom: 10px;',
+        },
+      }),
+      TiptapLink.configure({
+        openOnClick: false,
+        autolink: true,
+      }),
+      VideoNode,
+    ],
+    content: initialContent || '',
+    onUpdate: ({ editor }) => {
+      onUpdateContentRef.current(activeNodeIdRef.current, editor.getHTML());
+    },
+  });
+
+  // Sync editor content when active node changes
+  useEffect(() => {
+    if (editor && activeNodeId) {
+      if (editor.getHTML() !== initialContent) {
+        editor.commands.setContent(initialContent || '');
+      }
+    }
+  }, [activeNodeId, editor, initialContent]);
+
 
   const handleFileSelect = (e) => {
     const file = e.target.files[0];
     if (file && editor) {
-      const fileUrl = URL.createObjectURL(file);
       if (fileType === 'image') {
+        const fileUrl = URL.createObjectURL(file);
         editor.commands.setImage({ src: fileUrl });
+        URL.revokeObjectURL(fileUrl);
       } else if (fileType === 'video') {
-        editor.commands.insertContent({
-          type: 'video',
-          attrs: { src: fileUrl },
-        });
+        const fileUrl = URL.createObjectURL(file);
+        editor.commands.insertContent({ type: 'video', attrs: { src: fileUrl } });
+        URL.revokeObjectURL(fileUrl);
       } else if (fileType === 'assessment') {
         editor.commands.insertContent(`<p>[Assessment Item: ${file.name}]</p>`);
       }
